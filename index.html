@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文本模型 API 协议变更看板 · OpenAI &amp; Anthropic</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-subtle: #f1f3f5;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #0f172a;
+      --openai: #059669;
+      --openai-bg: #ecfdf5;
+      --openai-border: #a7f3d0;
+      --anthropic: #d97706;
+      --anthropic-bg: #fffbeb;
+      --anthropic-border: #fde68a;
+      --breaking: #dc2626;
+      --breaking-bg: #fef2f2;
+      --breaking-border: #fecaca;
+      --code-bg: #f3f4f6;
+      --code-text: #1f2937;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #0b0f14;
+      --surface: #131922;
+      --surface-subtle: #1b2330;
+      --border: #263142;
+      --border-strong: #37465c;
+      --text: #f3f4f6;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --openai: #34d399;
+      --openai-bg: rgba(16, 185, 129, 0.14);
+      --openai-border: rgba(52, 211, 153, 0.32);
+      --anthropic: #fbbf24;
+      --anthropic-bg: rgba(245, 158, 11, 0.14);
+      --anthropic-border: rgba(251, 191, 36, 0.32);
+      --breaking: #f87171;
+      --breaking-bg: rgba(239, 68, 68, 0.14);
+      --breaking-border: rgba(248, 113, 113, 0.32);
+      --code-bg: #1a2230;
+      --code-text: #e2e8f0;
+      --shadow: none;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .dot-openai { background: var(--openai); }
+    .dot-anthropic { background: var(--anthropic); }
+    .dot-breaking { background: var(--breaking); }
+
+    /* Filter Bar */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+    .pill.breaking-pill.active {
+      background: var(--breaking);
+      border-color: var(--breaking);
+      color: #fff;
+    }
+    .search-box {
+      flex: 1 1 260px;
+      max-width: 380px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--border-strong); }
+    .result-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Timeline & Compare Views */
+    .timeline-group {
+      margin-bottom: 24px;
+    }
+    .date-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+    .date-heading::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .compare-col-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* Change Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 17px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card.is-breaking {
+      border-left: 3px solid var(--breaking);
+    }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+    .badge-openai {
+      background: var(--openai-bg);
+      color: var(--openai);
+      border-color: var(--openai-border);
+    }
+    .badge-anthropic {
+      background: var(--anthropic-bg);
+      color: var(--anthropic);
+      border-color: var(--anthropic-border);
+    }
+    .badge-breaking {
+      background: var(--breaking-bg);
+      color: var(--breaking);
+      border-color: var(--breaking-border);
+    }
+    .card-date {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .surface-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      margin-bottom: 9px;
+      word-break: break-word;
+    }
+    .copy-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .card-details {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .card-footer {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .source-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .source-link:hover { color: var(--text); text-decoration: underline; }
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">TEXT LLM API PROTOCOL TRACKER · DAILY AUTOMATION</div>
+        <h1>文本模型 API 协议变更看板</h1>
+        <p class="subtitle">追踪 OpenAI &amp; Anthropic 官方 Changelog / OpenAPI / SDK 中新增端点、控制字段、Token 计费、状态缓存与破坏性变更</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn active" id="viewTimelineBtn" type="button">时间轴</button>
+        <button class="btn" id="viewCompareBtn" type="button">双厂对比</button>
+        <button class="btn" id="themeBtn" type="button">深色模式</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="controls">
+      <div class="controls-row">
+        <div class="pills" id="providerPills">
+          <button class="pill active" data-provider="all" type="button">全部厂商</button>
+          <button class="pill" data-provider="openai" type="button">OpenAI</button>
+          <button class="pill" data-provider="anthropic" type="button">Anthropic</button>
+          <button class="pill breaking-pill" id="breakingToggle" type="button">仅看 Breaking / 废弃</button>
+        </div>
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="搜索接口、字段名（如 responses、thinking、beta）..." />
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="pills" id="categoryPills"></div>
+        <div class="result-meta" id="resultMeta"></div>
+      </div>
+    </section>
+
+    <main id="contentArea"></main>
+
+    <footer>
+      <span id="footerUpdated"></span>
+      <span>Sources: developers.openai.com · openai/openai-openapi · platform.claude.com · anthropics/anthropic-sdk-python</span>
+    </footer>
+  </div>
+
+  <script>
+    const DASHBOARD_DATA = {"schema_version": 1, "baseline_since": "2026-11-01", "updated_at": "2026-12-16T21:24:29+08:00", "items": [{"topic_key": "openai:usage:model_family_api_source", "provider": "openai", "category": "Token/计费接口", "title": "用量与成本端点新增 model_family 分组、api_source 过滤与模型/token 类别", "api_surface": "GET /v1/organization/usage/* · /v1/organization/costs · group_by=model_family · filter api_source", "details": "成本聚合新增 model_family 分组（含计费上报族标签）并支持按精确模型族过滤（处理未知或 null 分组）；用量与成本端点新增 api_source 过滤，可区分 Agents API 归属活动与未标记活动，响应 schema 相应新增 model_family 与 api_source 字段。组织成本同时新增模型与 token 类别维度。", "published_date": "2026-12-16", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:sessions:outcomes_and_approval_inputs", "provider": "openai", "category": "状态/会话管理", "title": "Sessions 新增 outcome 管理与多通道审批输入类型（MCP 工具 / 计算机使用审批）", "api_surface": "Sessions API · outcome 设置/清除/评估参数 · MCP tool approval / computer use approval 输入", "details": "Sessions 新增会话 outcome 管理组件（设置、清除与评估参数），并新增结构化输入类型以承载多通道审批请求（如 MCP 工具审批与计算机使用审批）及其用户决策，会话输入在既有 message 与取消输入之外获得扩展。", "published_date": "2026-12-16", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:responses:prompt_cache_breakpoint", "provider": "openai", "category": "缓存/Compaction", "title": "视频输入新增 prompt_cache_breakpoint 缓存断点字段", "api_surface": "POST /v1/responses · prompt_cache_breakpoint（视频相关请求/响应 schema）", "details": "在多个视频相关的请求与响应 schema 中新增可选字段 prompt_cache_breakpoint，用于标记提示前缀的结束位置，客户端可在读取前或贯穿全部帧与音频设置缓存断点，不影响既有必填字段。", "published_date": "2026-12-16", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:responses:daybreak_alias_deprecation", "provider": "openai", "category": "废弃/破坏性变更", "title": "Daybreak Blue / Red 最新模型别名废弃并要求显式模型 ID 与 access_programs.cyber", "api_surface": "POST /v1/responses · 模型别名 daybreak-blue / daybreak-red · access_programs.cyber", "details": "Daybreak Blue 与 Daybreak Red 两个 latest 模型别名已废弃，对已获例外批准的组织于 2026-12-14 退役；需改用项目可用的显式模型 ID，并在创建响应时选择兼容的 access_programs.cyber 取值。", "published_date": "2026-12-16", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:fine_tuning:endpoints_shutdown", "provider": "openai", "category": "废弃/破坏性变更", "title": "Fine-tuning 相关端点将于 2026-12-15 关停（OpenAPI 标注废弃）", "api_surface": "POST /v1/fine_tuning/* 全部 fine-tuning 端点", "details": "OpenAPI 已为所有 fine-tuning 相关端点的描述加上废弃声明，明确这些端点将于 2026 年 12 月 15 日关停，并附关停时间线链接；仍在调用 fine-tuning 的接入方需尽快迁移。", "published_date": "2026-12-16", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:chat_completions:store_semantics", "provider": "openai", "category": "状态/会话管理", "title": "澄清 Chat Completions 的存储语义：store 参数与项目日志设置共同决定落库", "api_surface": "POST /v1/chat/completions · store · 检索/更新/删除已存储 completion", "details": "文档明确：检索端点可访问的 chat completion 既包含显式 store: true 存储的，也包含依据项目 API 调用日志设置隐式存储的；store 参数说明扩展了其与项目设置及默认行为的交互。更新/删除/获取操作不再声明存储前提，且 update 唯一可改字段确认为 metadata。", "published_date": "2026-12-16", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:agents:subagent_token_usage", "provider": "openai", "category": "Token/计费接口", "title": "新增 subagent token usage 用量字段", "api_surface": "Agents API · subagent token usage", "details": "用量结构新增 subagent token usage 字段，使子代理消耗的 token 可被单独统计，便于多代理场景下的 token 归因与成本核对。", "published_date": "2026-12-16", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:agents:memory_history", "provider": "openai", "category": "状态/会话管理", "title": "Beta Agents 新增 memory 与 history 状态字段", "api_surface": "Agents API（beta）· memory · history", "details": "beta Agents 资源新增 memory 与 history 字段，用于在服务端保存代理记忆与历史会话状态，减少客户端自行回传上下文的负担。", "published_date": "2026-12-16", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "anthropic:plugins:ga_beta_header_and_reason_enum", "provider": "anthropic", "category": "废弃/破坏性变更", "title": "Plugins API 转正：不再需要 ce-plugins-2026-09-01 beta header，content_scan.reason 枚举值改为下划线", "api_surface": "Plugins API · anthropic-version header · content_scan.reason（credential_exposure 等）", "details": "Plugins API 退出 beta，不再要求 ce-plugins-2026-09-01 beta header（不带该 header 的请求必须携带合法的 anthropic-version header）。响应中 content_scan.reason 的取值由连字符改为下划线（如 credential-exposure → credential_exposure），仍发送该 header 的旧 SDK/CLI 版本会拿到连字符形式，升级前需检查比较这些取值的代码。", "published_date": "2026-12-14", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "openai:responses:video_read_tool", "provider": "openai", "category": "推理/工具参数", "title": "Responses API 新增 video_read 视频理解工具（托管与客户端视频读取）", "api_surface": "POST /v1/responses · tools[].type=video_read · 视频输入与 video read call 事件", "details": "Responses API 新增 video_read 视频理解工具，模型可自行决定检视视频的片段、回看采样更多帧或收听音频；OpenAPI 同步新增视频输入、视频读取调用及相关状态/事件对象，SDK 提供托管与客户端两种视频读取模式。", "published_date": "2026-12-11", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:responses:persistent_reasoning", "provider": "openai", "category": "推理/工具参数", "title": "Persistent reasoning（持久推理）进入 beta，新增 persistent 推理档位与 clock 工具", "api_surface": "POST /v1/responses · reasoning.effort=persistent · clock 工具 · V2 sessions 推理档位枚举", "details": "Responses API 开放持久推理 beta：可为 GPT-6.3 Astra 设定目标并给予每轮最长 24 小时调用工具、自检与重试；OpenAPI 为推理档位新增 persistent 枚举值（无固定预算/截止时间），SDK 同步新增持久推理与 clock 工具类型。", "published_date": "2026-12-11", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:responses:audio_input_ws_buffering", "provider": "openai", "category": "新增接口", "title": "Responses API 支持直接音频输入与 WebSocket 音频缓冲", "api_surface": "POST /v1/responses · 用户消息音频内容 · WebSocket 流式缓冲管理", "details": "Responses API 可直接发送音频内容并就语音/声音提问，无需先转写；OpenAPI/SDK 同步新增详细音频与视频内容 schema 以及 WebSocket 连接的流式缓冲管理字段。", "published_date": "2026-12-11", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:admin:text_watermarking_settings", "provider": "openai", "category": "控制字段", "title": "新增组织/项目级文本水印设置端点（Admin API）", "api_surface": "GET/PATCH /v1/organization/text_watermarking · /v1/organization/projects/{project_id}/text_watermarking", "details": "具备水印权限的组织可用 Admin API Key 读写哪些模型对其输出加水印，项目默认继承组织设置并可单独覆盖（可恢复继承）。接口仅对开通水印的组织开放，模型访问不完整时返回 HTTP 409，并补充了并发写冲突的错误说明。", "published_date": "2026-12-11", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "anthropic:tools:async_tools", "provider": "anthropic", "category": "推理/工具参数", "title": "Messages API 与 Managed Agents 上线异步工具（tool_result.status=running + wait 工具）", "api_surface": "POST /v1/messages · tool_result.status=\"running\" · tools[]=wait_20261101 · capabilities.async_tools · session.async_tools", "details": "应用可用 status 为 running 的 tool_result 立即应答慢工具调用，Claude 继续工作、结果就绪后再回传；需在 tools 中声明新的 wait 工具供模型在无事可做时等待。可通过 Models API 读取 capabilities.async_tools.supported 判断模型支持；Managed Agents 侧在创建 session 时设置 async_tools={\"type\":\"enabled\"}。", "published_date": "2026-12-09", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "anthropic:managed_agents:custom_tool_permission_policy", "provider": "anthropic", "category": "推理/工具参数", "title": "Managed Agents 自定义工具新增权限策略（auto / always_ask / always_allow）", "api_surface": "Managed Agents · custom tools · permission_policy（auto | always_ask）· 响应 always_allow", "details": "自定义工具可设置权限策略：auto 由服务端逐次校验调用，always_ask 需自行逐次审批，应用只应执行被允许的调用。未设置策略的自定义工具在响应中会返回 always_allow，升级 ant CLI 后再执行 apply。", "published_date": "2026-12-09", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "anthropic:models:sonnet45_retired_opus45_deprecated", "provider": "anthropic", "category": "废弃/破坏性变更", "title": "模型生命周期：Sonnet 4.5 已退役（请求报错）、Opus 4.5 宣布废弃、Mythos Preview 移除", "api_surface": "model=claude-sonnet-4-5 / claude-opus-4-5 / claude-mythos-preview", "details": "Claude Sonnet 4.5（claude-sonnet-4-5-20250929、claude-sonnet-4-5）在 Claude API 上已退役，所有请求返回错误，建议升级到 Claude Sonnet 5.5；Claude Opus 4.5 宣布废弃并计划于 2027-01-22 退役，建议迁移到 Claude Opus 5.5；SDK 同步移除已退役的 Sonnet 4.5 与 Mythos Preview 模型常量。", "published_date": "2026-11-30", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "anthropic:messages:opus48_fast_mode_removed", "provider": "anthropic", "category": "废弃/破坏性变更", "title": "Claude Opus 4.8 移除 fast mode：携带 speed: \"fast\" 的请求直接报错", "api_surface": "POST /v1/messages · model=claude-opus-4-8 · speed: \"fast\"", "details": "对 claude-opus-4-8 发送 speed: \"fast\" 的请求现在返回错误（模型本身仍可用）；继续使用该模型需移除 speed 字段，若要保留快速模式需迁移到 Claude Opus 5.5。使用服务端 fallback 或 SDK 中间件做 fast mode 回退的接入方需同步检查该模型的 fallback 配置。", "published_date": "2026-11-30", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "openai:responses:gpt62_prefix_reasoning_instructions", "provider": "openai", "category": "状态/会话管理", "title": "GPT-6.2 改变 Responses API 前缀编辑时的推理保留与顶层 instructions 处理", "api_surface": "POST /v1/responses · instructions · 推理项（reasoning items）前缀编辑", "details": "GPT-6.2 系列调整了 Responses API 在编辑会话前缀时保留推理内容的方式，以及顶层 instructions 字段的处理语义，属于会影响现有集成行为的行为变更，官方要求按迁移指南更新接入代码。", "published_date": "2026-11-17", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "openai:responses:background_completion_window", "provider": "openai", "category": "控制字段", "title": "Responses API 后台完成窗口（2 小时 / 8 小时）公测，Flex 处理逐步下线", "api_surface": "POST /v1/responses · background completion window · service_tier · usage/cost 按 completion window 分组", "details": "Responses API 公测支持选择 2 小时或 8 小时后台完成窗口（token 费率分别比 Standard 低 30% / 40%）；新模型将不再支持 Flex 处理，Flex 在支持模型上随 beta 收尾继续可用。同时 Completions 用量与成本接口新增按 completion window 分组。", "published_date": "2026-11-17", "reported_date": "2026-12-16", "source_url": "https://developers.openai.com/api/docs/changelog"}, {"topic_key": "anthropic:messages:billing_policy_linked_billing", "provider": "anthropic", "category": "控制字段", "title": "Linked billing beta：/v1/messages 与 /v1/chat/completions 新增 billing_policy 字段", "api_surface": "POST /v1/messages · POST /v1/chat/completions · billing_policy · anthropic-beta: user-profiles-billing-2026-10-01", "details": "客户关联其 Claude 组织后，可在每个 /v1/messages 或 /v1/chat/completions 请求上设置 billing_policy 决定由谁付费；能力受 user-profiles-billing-2026-10-01 beta header 控制，仅适用于直接向 Anthropic 付费的 API 组织。", "published_date": "2026-11-17", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "anthropic:messages:speed_fast_param", "provider": "anthropic", "category": "控制字段", "title": "Messages API 新增 speed: \"fast\" 快速模式请求参数（无需 beta header）", "api_surface": "POST /v1/messages · speed: \"fast\"", "details": "Claude Fable 5.2 在 Messages API 请求中支持 fast mode：设置 speed: \"fast\" 即可获得最高约 2.5 倍输出 token 速率（$16/MTok 输入、$80/MTok 输出），无需 beta header。", "published_date": "2026-11-09", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "anthropic:messages:fable52_breaking_changes", "provider": "anthropic", "category": "废弃/破坏性变更", "title": "Claude Fable 5.2 / Mythos 5.2 的四项破坏性变更（前缀校验、思考块归属、旧计算机工具、advisor 限制）", "api_surface": "POST /v1/messages · prefix_mismatch_behavior · preserved thinking · computer_20251124 工具 · advisor tool", "details": "未设置 prefix_mismatch_behavior 时，前缀校验失败的请求在所有账户上返回 400（迁移前需确认代码是否改动 system、tools 或更早消息）；两个模型的思考块仅在产生它的账户或关联账户内可用，且强制 30 天数据保留、默认不支持零数据保留；旧 computer_20251124 工具除 Amazon Bedrock 外一律返回 400；作为 advisor tool 执行者只接受 Fable 5.2 / Mythos 5.2 作为 advisor", "published_date": "2026-11-09", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "anthropic:errors:structured_error_codes", "provider": "anthropic", "category": "控制字段", "title": "API 错误响应新增结构化 error code，并扩充错误码枚举", "api_surface": "错误响应体 · error.code / message / details · Messages API 错误码", "details": "每个 API 错误现在携带 API 的 error code、message 与 details，SDK 为每个错误码提供独立异常类型，可无需解析响应体即可按原因分支处理。Messages API 侧新增 inference_geo_required、media_download_failed / media_processing_failed 以及 JSON 值与文档文本超限等错误码。", "published_date": "2026-11-04", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "anthropic:messages:text_watermark_sampling_params", "provider": "anthropic", "category": "控制字段", "title": "文本水印覆盖更多模型，且与 temperature / top_p / top_k 非默认值存在交互", "api_surface": "POST /v1/messages · temperature / top_p / top_k · 输出文本水印", "details": "Claude Mythos 5、Opus 4.7、Sonnet 4.6 以及 Opus 4.6/4.5、Sonnet 4.5、Haiku 4.5 在受支持平台上的输出文本均带 Anthropic 文本水印；若请求将 temperature、top_p 或 top_k 设为非默认值，输出可能不带水印，对依赖水印检测的接入方需注意。", "published_date": "2026-11-03", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}, {"topic_key": "anthropic:messages:message_threads_beta", "provider": "anthropic", "category": "状态/会话管理", "title": "Messages API 上线 message threads（服务端会话状态，beta header 控制）", "api_surface": "POST /v1/messages · anthropic-beta: message-threads-2026-08-12", "details": "长会话与 agent 循环可改用 message threads：会话保存在服务端，后续请求只需发送新增消息，从而减小请求体并降低首 token 延迟。线程在最后一次请求后 5 分钟过期、最后一次使用后不超过 1 小时被删除；需携带 message-threads-2026-08-12 beta header。", "published_date": "2026-11-02", "reported_date": "2026-12-16", "source_url": "https://platform.claude.com/docs/en/release-notes/overview"}]};
+
+    const state = {
+      provider: "all",
+      category: "all",
+      onlyBreaking: false,
+      query: "",
+      view: "timeline",
+      theme: "light",
+    };
+
+    function isBreaking(item) {
+      const cat = item.category || "";
+      return cat.includes("废弃") || cat.includes("破坏") || /breaking/i.test(cat);
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderKpis() {
+      const items = DASHBOARD_DATA.items || [];
+      const oa = items.filter(i => i.provider === "openai").length;
+      const ant = items.filter(i => i.provider === "anthropic").length;
+      const brk = items.filter(isBreaking).length;
+      const since = DASHBOARD_DATA.baseline_since || "2026-11-01";
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">累计追踪协议变更</div>
+          <div class="kpi-value">${items.length}</div>
+          <div class="kpi-sub">基线起算日 ${esc(since)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span class="dot dot-openai"></span>OpenAI</div>
+          <div class="kpi-value">${oa}</div>
+          <div class="kpi-sub">Changelog · OpenAPI · SDK</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span class="dot dot-anthropic"></span>Anthropic</div>
+          <div class="kpi-value">${ant}</div>
+          <div class="kpi-sub">Release Notes · Python SDK</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span class="dot dot-breaking"></span>废弃 / 破坏性变更</div>
+          <div class="kpi-value">${brk}</div>
+          <div class="kpi-sub">建议优先评估兼容影响</div>
+        </div>
+      `;
+    }
+
+    function renderCategoryPills() {
+      const items = DASHBOARD_DATA.items || [];
+      const counts = {};
+      items.forEach(i => {
+        const c = i.category || "API 变更";
+        counts[c] = (counts[c] || 0) + 1;
+      });
+      const order = ["新增接口", "控制字段", "Token/计费接口", "状态/会话管理", "缓存/Compaction", "推理/工具参数", "废弃/破坏性变更"];
+      const cats = Object.keys(counts).sort((a, b) => {
+        const ia = order.indexOf(a), ib = order.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      const el = document.getElementById("categoryPills");
+      el.innerHTML = [`<button class="pill ${state.category === "all" ? "active" : ""}" data-cat="all" type="button">全部类别</button>`]
+        .concat(cats.map(c => `<button class="pill ${state.category === c ? "active" : ""}" data-cat="${esc(c)}" type="button">${esc(c)} (${counts[c]})</button>`))
+        .join("");
+      el.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderCategoryPills();
+          renderContent();
+        });
+      });
+    }
+
+    function filteredItems() {
+      const q = state.query.trim().toLowerCase();
+      return (DASHBOARD_DATA.items || []).filter(item => {
+        if (state.provider !== "all" && item.provider !== state.provider) return false;
+        if (state.category !== "all" && (item.category || "API 变更") !== state.category) return false;
+        if (state.onlyBreaking && !isBreaking(item)) return false;
+        if (q) {
+          const hay = `${item.title} ${item.api_surface} ${item.details} ${item.category} ${item.provider}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCardHtml(item) {
+      const brk = isBreaking(item);
+      const provName = item.provider === "openai" ? "OpenAI" : "Anthropic";
+      const provBadge = item.provider === "openai" ? "badge-openai" : "badge-anthropic";
+      const dotCls = item.provider === "openai" ? "dot-openai" : "dot-anthropic";
+      const catBadge = brk ? "badge-breaking" : "";
+      const safeSurface = esc(item.api_surface || "");
+      return `
+        <article class="card ${brk ? "is-breaking" : ""}">
+          <div class="card-top">
+            <span class="badge ${provBadge}"><span class="dot ${dotCls}"></span>${provName}</span>
+            <span class="badge ${catBadge}">${esc(item.category || "API 变更")}</span>
+            ${brk ? `<span class="badge badge-breaking">BREAKING</span>` : ""}
+            <span class="card-date">${esc(item.published_date || "")}</span>
+          </div>
+          <h3 class="card-title">${esc(item.title)}</h3>
+          ${safeSurface ? `
+            <div class="surface-bar">
+              <span>${safeSurface}</span>
+              <button class="copy-btn" type="button" data-copy="${safeSurface}">复制</button>
+            </div>` : ""}
+          <p class="card-details">${esc(item.details)}</p>
+          <div class="card-footer">
+            <span class="result-meta">${esc(item.topic_key)}</span>
+            ${item.source_url ? `<a class="source-link" href="${esc(item.source_url)}" target="_blank" rel="noopener noreferrer">查看官方原文 ↗</a>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function bindCopyButtons(root) {
+      root.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const text = btn.dataset.copy || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+              btn.textContent = "已复制";
+              setTimeout(() => { btn.textContent = "复制"; }, 1200);
+            }).catch(() => {});
+          }
+        });
+      });
+    }
+
+    function renderContent() {
+      const list = filteredItems();
+      const total = (DASHBOARD_DATA.items || []).length;
+      document.getElementById("resultMeta").textContent = `显示 ${list.length} / ${total} 条`;
+      const area = document.getElementById("contentArea");
+
+      if (!list.length) {
+        area.innerHTML = `<div class="empty">当前筛选条件下没有匹配的 API 变更记录。</div>`;
+        return;
+      }
+
+      if (state.view === "compare") {
+        const oa = list.filter(i => i.provider === "openai");
+        const ant = list.filter(i => i.provider === "anthropic");
+        area.innerHTML = `
+          <div class="compare-grid">
+            <div>
+              <div class="compare-col-title"><span><span class="dot dot-openai"></span> OpenAI</span><span class="result-meta">${oa.length} 项</span></div>
+              <div class="cards">${oa.length ? oa.map(renderCardHtml).join("") : `<div class="empty">无匹配项</div>`}</div>
+            </div>
+            <div>
+              <div class="compare-col-title"><span><span class="dot dot-anthropic"></span> Anthropic</span><span class="result-meta">${ant.length} 项</span></div>
+              <div class="cards">${ant.length ? ant.map(renderCardHtml).join("") : `<div class="empty">无匹配项</div>`}</div>
+            </div>
+          </div>
+        `;
+        bindCopyButtons(area);
+        return;
+      }
+
+      // Timeline grouped by published_date desc
+      const groups = new Map();
+      list.forEach(item => {
+        const d = item.published_date || "未知日期";
+        if (!groups.has(d)) groups.set(d, []);
+        groups.get(d).push(item);
+      });
+      let html = "";
+      groups.forEach((items, date) => {
+        html += `
+          <section class="timeline-group">
+            <h2 class="date-heading">${esc(date)} · ${items.length} 项</h2>
+            <div class="cards">${items.map(renderCardHtml).join("")}</div>
+          </section>
+        `;
+      });
+      area.innerHTML = html;
+      bindCopyButtons(area);
+    }
+
+    document.getElementById("providerPills").querySelectorAll("[data-provider]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.provider = btn.dataset.provider;
+        document.getElementById("providerPills").querySelectorAll("[data-provider]").forEach(b => b.classList.toggle("active", b === btn));
+        renderContent();
+      });
+    });
+
+    document.getElementById("breakingToggle").addEventListener("click", (e) => {
+      state.onlyBreaking = !state.onlyBreaking;
+      e.currentTarget.classList.toggle("active", state.onlyBreaking);
+      renderContent();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderContent();
+    });
+
+    document.getElementById("viewTimelineBtn").addEventListener("click", () => {
+      state.view = "timeline";
+      document.getElementById("viewTimelineBtn").classList.add("active");
+      document.getElementById("viewCompareBtn").classList.remove("active");
+      renderContent();
+    });
+
+    document.getElementById("viewCompareBtn").addEventListener("click", () => {
+      state.view = "compare";
+      document.getElementById("viewCompareBtn").classList.add("active");
+      document.getElementById("viewTimelineBtn").classList.remove("active");
+      renderContent();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", (e) => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      e.currentTarget.textContent = state.theme === "light" ? "深色模式" : "浅色模式";
+    });
+
+    document.getElementById("footerUpdated").textContent = `Updated: ${DASHBOARD_DATA.updated_at || "-"}`;
+    renderKpis();
+    renderCategoryPills();
+    renderContent();
+  </script>
+</body>
+</html>
