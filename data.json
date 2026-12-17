@@ -1,8 +1,50 @@
 {
   "schema_version": 1,
   "baseline_since": "2026-11-01",
-  "updated_at": "2026-12-16T22:51:39+08:00",
+  "updated_at": "2026-12-17T10:03:04+08:00",
   "items": [
+    {
+      "topic_key": "openai:responses:dynamic_tool_configuration",
+      "provider": "openai",
+      "category": "推理/工具参数",
+      "title": "Response 更新支持动态工具配置：可为后续响应新增 / 移除 / 替换工具",
+      "api_surface": "ResponseConfigurationUpdate · 后续 response 的工具新增 / 移除 / 替换",
+      "details": "OpenAPI 新增 schema 组件，ResponseConfigurationUpdate 现可声明在后续响应中对可用工具集做新增、移除或替换，客户端可在会话进行中实时调整工具集，无需重建会话；既有必填字段不受影响。",
+      "published_date": "2026-12-16",
+      "reported_date": "2026-12-17",
+      "source_url": "https://github.com/openai/openai-openapi/commit/e754254150ca818087eb3163eba9a5da6071deb0",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/e754254150ca818087eb3163eba9a5da6071deb0"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:e754254150ca"
+      ]
+    },
+    {
+      "topic_key": "anthropic:bedrock:token_counting_client",
+      "provider": "anthropic",
+      "category": "Token/计费接口",
+      "title": "Anthropic Python SDK 为 Amazon Bedrock 客户端补齐 token counting 支持",
+      "api_surface": "Anthropic SDK v2.22.0 · Amazon Bedrock 客户端 · token counting",
+      "details": "anthropic-sdk-python v2.22.0 起，Amazon Bedrock 客户端可直接调用 token 计数能力，通过 Bedrock 接入 Claude 的团队可在发送请求前统计 token；同版本还修正了服务端与流式 fallback 场景下 SDK 上报的 token usage（含 OpenTelemetry span）。",
+      "published_date": "2026-12-16",
+      "reported_date": "2026-12-17",
+      "source_url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.22.0",
+      "source_label": "SDK v2.22.0",
+      "sources": [
+        {
+          "label": "SDK v2.22.0",
+          "url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.22.0"
+        }
+      ],
+      "source_item_ids": [
+        "anthropic:sdk:v2.22.0:9ed6200ee0fd"
+      ]
+    },
     {
       "topic_key": "openai:usage:model_family_api_source",
       "provider": "openai",
