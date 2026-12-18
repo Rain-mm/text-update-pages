@@ -1,8 +1,139 @@
 {
   "schema_version": 1,
   "baseline_since": "2026-11-01",
-  "updated_at": "2026-12-17T10:03:04+08:00",
+  "updated_at": "2026-12-18T10:03:37+08:00",
   "items": [
+    {
+      "topic_key": "openai:agents:configurable_execution_environments",
+      "provider": "openai",
+      "category": "状态/会话管理",
+      "title": "Agents API 新增可配置执行环境（无沙箱 / OpenAI 托管沙箱），agent 支持 default_environment，session 创建不再强制 environment",
+      "api_surface": "Agents API · default_environment · environment（none | openai_hosted）· BetaSessionAgentParam · POST /v1/agents/sessions",
+      "details": "新增执行环境 schema：可选择完全不用沙箱，或使用 OpenAI 托管沙箱并配置容器规格、预装包、setup 命令、网络策略、桌面供给、环境变量、skills、plugins 与初始文件；agent 创建/更新新增 default_environment，session 创建的 environment 由必填改为可选（省略即用 agent 默认环境），session 的 agent 参数改用 BetaSessionAgentParam，可内联覆盖 model、reasoning、text、service_tier、instructions、subagents、compaction 与 tools。",
+      "published_date": "2026-12-18",
+      "reported_date": "2026-12-18",
+      "source_url": "https://github.com/openai/openai-openapi/commit/9b3364b1cf103cb8192d521687d666a4b1cee4bf",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/9b3364b1cf103cb8192d521687d666a4b1cee4bf"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:9b3364b1cf10"
+      ]
+    },
+    {
+      "topic_key": "openai:usage:cost_list_amount_field",
+      "provider": "openai",
+      "category": "Token/计费接口",
+      "title": "组织成本模型新增 list_amount 字段（折扣前挂牌价金额，可为 null）",
+      "api_surface": "GET /v1/organization/costs · OrganizationCost · list_amount",
+      "details": "组织成本数据模型新增可空字段 list_amount，表示用量发生时的挂牌价成本（折扣与激励之前，含带符号调整），完整挂牌成本不可得时为 null；可用于与实际扣费金额对比核算折扣。",
+      "published_date": "2026-12-17",
+      "reported_date": "2026-12-18",
+      "source_url": "https://github.com/openai/openai-openapi/commit/ae57ada20bf5497c69b16d224b3126166f44b7a7",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/ae57ada20bf5497c69b16d224b3126166f44b7a7"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:ae57ada20bf5"
+      ]
+    },
+    {
+      "topic_key": "openai:responses:tool_output_audio_content",
+      "provider": "openai",
+      "category": "推理/工具参数",
+      "title": "function / custom 工具输出支持音频内容，WebSocket 注入事件可注入工具输出项",
+      "api_surface": "POST /v1/responses · function_call_output / custom_tool_call_output · input_audio（file_id | audio_url）· response.inject",
+      "details": "工具输出从「字符串或文本/图片/文件片段」扩展为可包含音频片段，每个音频片段需恰好提供 file_id 或 base64 data URL 之一；带音频的工具结果仅在 HTTP / WebSocket 的 response.create、input token 计数与 compaction 时可提交，response.steer 与直接写 Conversations 不支持。同时 response.inject 注入项与未提交原始输入项新增接受 function / custom tool call output 类型。",
+      "published_date": "2026-12-17",
+      "reported_date": "2026-12-18",
+      "source_url": "https://github.com/openai/openai-openapi/commit/06091a76d99d271d0c74e6291519cdb55fe996c1",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/06091a76d99d271d0c74e6291519cdb55fe996c1"
+        },
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/a95fd35131d78f096983157599029565e54d0dc9"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:06091a76d99d",
+        "openai:openapi:a95fd35131d7"
+      ]
+    },
+    {
+      "topic_key": "openai:completions:legacy_endpoint_deprecated",
+      "provider": "openai",
+      "category": "废弃/破坏性变更",
+      "title": "legacy POST /v1/completions 标记废弃：基座模型已于 2026-09-28 关停，需改用 POST /v1/responses",
+      "api_surface": "POST /v1/completions · deprecated: true · prompt → input · suffix 无等价替代",
+      "details": "OpenAPI 为 /v1/completions 加上 deprecated 标记并注明该 legacy 端点列出的基座模型已于 2026-09-28 关停；短文本任务需改用 POST /v1/responses（以 input 代替 prompt），流式读取 output_text 或 response.output_text.delta，legacy 的 suffix 参数没有直接等价物。",
+      "published_date": "2026-12-17",
+      "reported_date": "2026-12-18",
+      "source_url": "https://github.com/openai/openai-openapi/commit/0873050c19e6aa01ab8529c96108bfa97b86ecbb",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/0873050c19e6aa01ab8529c96108bfa97b86ecbb"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:0873050c19e6"
+      ]
+    },
+    {
+      "topic_key": "openai:assistants:shutdown_marked_deprecated",
+      "provider": "openai",
+      "category": "废弃/破坏性变更",
+      "title": "Assistants API 全部端点标记废弃并注明已于 2026-08-26 关停，要求迁移到 Responses 与 Conversations",
+      "api_surface": "/v1/assistants · /v1/threads · /v1/threads/runs（全部 Assistants 端点）· deprecated: true",
+      "details": "OpenAPI 为所有 Assistants API 端点加上 deprecated 标记，描述统一改为「Assistants API shut down on August 26, 2026」，并标注为 Historical operation，官方要求迁移到 Responses 与 Conversations；仍在调用 assistants/threads/runs 的接入方需尽快完成迁移。",
+      "published_date": "2026-12-17",
+      "reported_date": "2026-12-18",
+      "source_url": "https://github.com/openai/openai-openapi/commit/0873050c19e6aa01ab8529c96108bfa97b86ecbb",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/0873050c19e6aa01ab8529c96108bfa97b86ecbb"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:0873050c19e6"
+      ]
+    },
+    {
+      "topic_key": "openai:agents:sessions_fleet_id_removed",
+      "provider": "openai",
+      "category": "废弃/破坏性变更",
+      "title": "GET /v1/agents/sessions 移除 fleet_id 查询参数，无法再按 fleet 归属过滤会话列表",
+      "api_surface": "GET /v1/agents/sessions · query 参数 fleet_id（已移除）",
+      "details": "listAgentSessions 端点删除了 fleet_id 查询参数（原有语义为按已认证的 fleet 成员关系过滤，含 finalizers），仍在用该参数过滤会话列表的客户端会收到参数被忽略或报错，需要改用 agent_id / metadata 等现有过滤方式。",
+      "published_date": "2026-12-17",
+      "reported_date": "2026-12-18",
+      "source_url": "https://github.com/openai/openai-openapi/commit/f66aba4f16fbb060068e042110a01cc8e041545f",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/f66aba4f16fbb060068e042110a01cc8e041545f"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:f66aba4f16fb"
+      ]
+    },
     {
       "topic_key": "openai:responses:dynamic_tool_configuration",
       "provider": "openai",
@@ -12,12 +143,12 @@
       "details": "OpenAPI 新增 schema 组件，ResponseConfigurationUpdate 现可声明在后续响应中对可用工具集做新增、移除或替换，客户端可在会话进行中实时调整工具集，无需重建会话；既有必填字段不受影响。",
       "published_date": "2026-12-16",
       "reported_date": "2026-12-17",
-      "source_url": "https://github.com/openai/openai-openapi/commit/e754254150ca818087eb3163eba9a5da6071deb0",
+      "source_url": "https://github.com/openai/openai-openapi/commit/e754254150ca",
       "source_label": "OpenAPI 提交",
       "sources": [
         {
           "label": "OpenAPI 提交",
-          "url": "https://github.com/openai/openai-openapi/commit/e754254150ca818087eb3163eba9a5da6071deb0"
+          "url": "https://github.com/openai/openai-openapi/commit/e754254150ca"
         }
       ],
       "source_item_ids": [
