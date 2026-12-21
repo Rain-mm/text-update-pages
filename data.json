@@ -1,8 +1,71 @@
 {
   "schema_version": 1,
   "baseline_since": "2026-11-01",
-  "updated_at": "2026-12-19T10:02:55+08:00",
+  "updated_at": "2026-12-21T10:03:06+08:00",
   "items": [
+    {
+      "topic_key": "openai:responses:saved_prompts_deprecated",
+      "provider": "openai",
+      "category": "废弃/破坏性变更",
+      "title": "Saved Prompts 正式停用：Responses API 的 prompt 字段返回 400 saved_prompts_deprecated",
+      "api_surface": "POST /v1/responses · prompt（Prompt / BetaPrompt）· error.code=saved_prompts_deprecated · error.param=prompt",
+      "details": "OpenAPI 为 Responses（含 Beta）请求体的 prompt 字段补上废弃说明：已不能再用保存的 prompt 创建响应，API 会返回 HTTP 400（error.code=saved_prompts_deprecated、error.param=prompt）。接入方需移除 prompt，在应用侧自行填充模板变量并显式传 model 与 input，同时保留原有 message roles、instructions、tools 等设置。",
+      "published_date": "2026-12-20",
+      "reported_date": "2026-12-21",
+      "source_url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c79e3f6d4c729930c9ae6a7d7b05a",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c79e3f6d4c729930c9ae6a7d7b05a"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:2cfa71d0146c"
+      ]
+    },
+    {
+      "topic_key": "openai:reasoning:max_tokens_and_effort_sampling_semantics",
+      "provider": "openai",
+      "category": "废弃/破坏性变更",
+      "title": "max_tokens 明确废弃，并收紧 reasoning.effort / temperature / top_p 的拒收语义",
+      "api_surface": "POST /v1/chat/completions · max_tokens / max_completion_tokens / reasoning_effort · POST /v1/responses · reasoning.effort / reasoning.mode / temperature / top_p",
+      "details": "max_tokens 标注废弃：O 系列及部分推理模型会直接拒收，需改用 max_completion_tokens（上限同时包含可见输出与推理 token）。同时明确：schema 默认 effort 为 medium，但模型默认值可能是 none，客户端强行写入 medium 会开启推理并导致自定义 temperature / top_p 被拒；Responses 在启用推理时可拒收显式 top_p=1，Chat Completions 即使未启用推理也可拒收 top_p=0；Chat Completions 用 reasoning_effort，可能拒收显式 null 与 max；仅支持 standard 的模型应省略 reasoning.mode。",
+      "published_date": "2026-12-20",
+      "reported_date": "2026-12-21",
+      "source_url": "https://github.com/openai/openai-openapi/commit/1c8b982c97ccf249b317dbbaaccb8b35d476d7f7",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/1c8b982c97ccf249b317dbbaaccb8b35d476d7f7"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:1c8b982c97cc"
+      ]
+    },
+    {
+      "topic_key": "openai:embeddings:input_batch_constraints",
+      "provider": "openai",
+      "category": "控制字段",
+      "title": "Embeddings input 批量约束澄清：1–2048 个输入，字符串与 token 数组必须分批",
+      "api_surface": "POST /v1/embeddings · input（字符串 / token ID 数组）· 响应 data[].index",
+      "details": "input 描述改为明确约束：单个输入为非空字符串或非空 token ID 数组；批量请求为 1–2048 个输入，且字符串与 token 数组需分批发送、不可混用；单输入上限 8,192 token，单请求合计上限 300,000 token。拆分批次时需自行保留原始输入位置，并用返回结果的 index 回填原列表位置。",
+      "published_date": "2026-12-20",
+      "reported_date": "2026-12-21",
+      "source_url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c79e3f6d4c729930c9ae6a7d7b05a",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c79e3f6d4c729930c9ae6a7d7b05a"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:2cfa71d0146c"
+      ]
+    },
     {
       "topic_key": "openai:agents:async_action_requested_event",
       "provider": "openai",
@@ -12,16 +75,16 @@
       "details": "新增会话事件类型与对应 webhook：当 agent 请求异步动作时触发，事件负载携带 async function call 标识，客户端可据此取回函数详情并让会话继续运行；webhook 需返回 HTTP 200 确认接收。",
       "published_date": "2026-12-18",
       "reported_date": "2026-12-19",
-      "source_url": "https://github.com/openai/openai-openapi/commit/401e846ced1a025726eecf532d31dd85ba9434c2",
+      "source_url": "https://github.com/openai/openai-openapi/commit/401e846ced1a",
       "source_label": "OpenAPI 提交",
       "sources": [
         {
           "label": "OpenAPI 提交",
-          "url": "https://github.com/openai/openai-openapi/commit/401e846ced1a025726eecf532d31dd85ba9434c2"
+          "url": "https://github.com/openai/openai-openapi/commit/401e846ced1a"
         },
         {
           "label": "OpenAPI 提交",
-          "url": "https://github.com/openai/openai-openapi/commit/e7b0687492e161d78e0934bad4fead4634aa93a2"
+          "url": "https://github.com/openai/openai-openapi/commit/e7b0687492e1"
         }
       ],
       "source_item_ids": [
