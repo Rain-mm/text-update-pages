@@ -1,8 +1,146 @@
 {
   "schema_version": 1,
   "baseline_since": "2026-11-01",
-  "updated_at": "2026-12-21T10:03:06+08:00",
+  "updated_at": "2026-12-22T10:01:06+08:00",
   "items": [
+    {
+      "topic_key": "openai:models:list_pagination",
+      "provider": "openai",
+      "category": "控制字段",
+      "title": "GET /v1/models 新增分页参数与分页元数据",
+      "api_surface": "GET /v1/models · limit / order / after · first_id / last_id / has_more",
+      "details": "List Models 端点新增 limit、order、after 三个查询参数，响应体补充 first_id、last_id、has_more 分页元数据；传入非法分页参数会返回 400。分页式列举模型现已成为官方契约，客户端可据此稳定遍历组织可用模型列表。",
+      "published_date": "2026-12-21",
+      "reported_date": "2026-12-22",
+      "source_url": "https://github.com/openai/openai-openapi/commit/bcebb19ea6f419e0aa129b54b0ee1079017536e7",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/bcebb19ea6f419e0aa129b54b0ee1079017536e7"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:bcebb19ea6f4"
+      ]
+    },
+    {
+      "topic_key": "anthropic:messages:thinking_titles_beta",
+      "provider": "anthropic",
+      "category": "推理/工具参数",
+      "title": "Thinking titles 进入 beta：thinking.display=\"titles\" + 新 beta header",
+      "api_surface": "POST /v1/messages · thinking.display=\"titles\" · beta header thinking-display-titles-2026-12-01",
+      "details": "Claude 4 及之后模型上线 thinking titles beta：在流式请求上设置 thinking.display 为 \"titles\"，并携带 thinking-display-titles-2026-12-01 beta header，即可用简短状态行替代 thinking summary 展示模型当前在做什么。",
+      "published_date": "2026-12-21",
+      "reported_date": "2026-12-22",
+      "source_url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source_label": "官方 Release Notes",
+      "sources": [
+        {
+          "label": "官方 Release Notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        },
+        {
+          "label": "SDK v2.24.0",
+          "url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.24.0"
+        }
+      ],
+      "source_item_ids": [
+        "anthropic:changelog:2026-12-21:c5d70e2bd168",
+        "anthropic:sdk:v2.24.0:f810cd2de0ac"
+      ]
+    },
+    {
+      "topic_key": "anthropic:messages:schema_enforcement_failed_stop_reason",
+      "provider": "anthropic",
+      "category": "控制字段",
+      "title": "Messages API 新增 stop_reason 取值 schema_enforcement_failed",
+      "api_surface": "POST /v1/messages · stop_reason=schema_enforcement_failed · structured outputs / strict tool use",
+      "details": "在 Claude 5.5 之后的模型上，使用 structured outputs 或 strict tool calls 的响应可能以新的 stop_reason schema_enforcement_failed 结束，表示输出始终未能匹配你的 schema。切换模型前需在代码中处理该 stop reason 并升级 SDK。",
+      "published_date": "2026-12-21",
+      "reported_date": "2026-12-22",
+      "source_url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source_label": "官方 Release Notes",
+      "sources": [
+        {
+          "label": "官方 Release Notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        },
+        {
+          "label": "SDK v2.24.0",
+          "url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.24.0"
+        }
+      ],
+      "source_item_ids": [
+        "anthropic:changelog:2026-12-21:66ffb8a41ea3",
+        "anthropic:sdk:v2.24.0:f810cd2de0ac"
+      ]
+    },
+    {
+      "topic_key": "anthropic:messages:opus56_sonnet56_breaking_behavior",
+      "provider": "anthropic",
+      "category": "废弃/破坏性变更",
+      "title": "Opus 5.6 / Sonnet 5.6 的破坏性行为变更：前缀编辑、思考摘要时序与默认 effort",
+      "api_surface": "POST /v1/messages · 会话前缀编辑（system prompt / tools / 历史消息）· thinking summary 流式时序 · effort 默认值",
+      "details": "为 Opus 5.5 / Sonnet 5.5 写的代码在 5.6 上可能直接失效：编辑会话的 system prompt、tools 或更早消息会被拒绝；thinking summaries 改为在推理结束后才到达，实时展示需另加进度指示；Sonnet 5.6 的 thinking 始终开启且默认 effort 由 high 变为 medium，建议显式设置 effort。",
+      "published_date": "2026-12-21",
+      "reported_date": "2026-12-22",
+      "source_url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source_label": "官方 Release Notes",
+      "sources": [
+        {
+          "label": "官方 Release Notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ],
+      "source_item_ids": [
+        "anthropic:changelog:2026-12-21:cd6e3fee6014",
+        "anthropic:changelog:2026-12-21:52eaffffa8cf",
+        "anthropic:changelog:2026-12-21:b1da1dda1333"
+      ]
+    },
+    {
+      "topic_key": "anthropic:errors:cmek_not_approved",
+      "provider": "anthropic",
+      "category": "控制字段",
+      "title": "消息创建新增错误码 cmek_not_approved",
+      "api_surface": "POST /v1/messages · error.type / error code=cmek_not_approved",
+      "details": "Messages API 的消息创建错误响应新增 cmek_not_approved 错误码，用于表达组织 CMEK（客户托管密钥）未获批准导致请求被拒，接入方可按该错误码做定向提示或重试策略。",
+      "published_date": "2026-12-21",
+      "reported_date": "2026-12-22",
+      "source_url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.24.0",
+      "source_label": "SDK v2.24.0",
+      "sources": [
+        {
+          "label": "SDK v2.24.0",
+          "url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.24.0"
+        }
+      ],
+      "source_item_ids": [
+        "anthropic:sdk:v2.24.0:bd688e4018e6"
+      ]
+    },
+    {
+      "topic_key": "anthropic:delete_responses:resource_named_id_deprecate_id",
+      "provider": "anthropic",
+      "category": "废弃/破坏性变更",
+      "title": "更多 delete 响应新增资源命名 ID 字段并废弃通用 id",
+      "api_surface": "Anthropic API delete 响应 · 资源命名 ID 字段 · id（废弃）",
+      "details": "更多 delete 响应体新增按资源命名的 ID 字段，同时把原有的通用 id 字段标记为废弃；客户端应改为读取资源命名的 ID 字段，避免后续 id 下线时解析失败。",
+      "published_date": "2026-12-21",
+      "reported_date": "2026-12-22",
+      "source_url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.24.0",
+      "source_label": "SDK v2.24.0",
+      "sources": [
+        {
+          "label": "SDK v2.24.0",
+          "url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.24.0"
+        }
+      ],
+      "source_item_ids": [
+        "anthropic:sdk:v2.24.0:b03cd1a7a428"
+      ]
+    },
     {
       "topic_key": "openai:responses:saved_prompts_deprecated",
       "provider": "openai",
@@ -12,12 +150,12 @@
       "details": "OpenAPI 为 Responses（含 Beta）请求体的 prompt 字段补上废弃说明：已不能再用保存的 prompt 创建响应，API 会返回 HTTP 400（error.code=saved_prompts_deprecated、error.param=prompt）。接入方需移除 prompt，在应用侧自行填充模板变量并显式传 model 与 input，同时保留原有 message roles、instructions、tools 等设置。",
       "published_date": "2026-12-20",
       "reported_date": "2026-12-21",
-      "source_url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c79e3f6d4c729930c9ae6a7d7b05a",
+      "source_url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c",
       "source_label": "OpenAPI 提交",
       "sources": [
         {
           "label": "OpenAPI 提交",
-          "url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c79e3f6d4c729930c9ae6a7d7b05a"
+          "url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c"
         }
       ],
       "source_item_ids": [
@@ -33,12 +171,12 @@
       "details": "max_tokens 标注废弃：O 系列及部分推理模型会直接拒收，需改用 max_completion_tokens（上限同时包含可见输出与推理 token）。同时明确：schema 默认 effort 为 medium，但模型默认值可能是 none，客户端强行写入 medium 会开启推理并导致自定义 temperature / top_p 被拒；Responses 在启用推理时可拒收显式 top_p=1，Chat Completions 即使未启用推理也可拒收 top_p=0；Chat Completions 用 reasoning_effort，可能拒收显式 null 与 max；仅支持 standard 的模型应省略 reasoning.mode。",
       "published_date": "2026-12-20",
       "reported_date": "2026-12-21",
-      "source_url": "https://github.com/openai/openai-openapi/commit/1c8b982c97ccf249b317dbbaaccb8b35d476d7f7",
+      "source_url": "https://github.com/openai/openai-openapi/commit/1c8b982c97cc",
       "source_label": "OpenAPI 提交",
       "sources": [
         {
           "label": "OpenAPI 提交",
-          "url": "https://github.com/openai/openai-openapi/commit/1c8b982c97ccf249b317dbbaaccb8b35d476d7f7"
+          "url": "https://github.com/openai/openai-openapi/commit/1c8b982c97cc"
         }
       ],
       "source_item_ids": [
@@ -54,12 +192,12 @@
       "details": "input 描述改为明确约束：单个输入为非空字符串或非空 token ID 数组；批量请求为 1–2048 个输入，且字符串与 token 数组需分批发送、不可混用；单输入上限 8,192 token，单请求合计上限 300,000 token。拆分批次时需自行保留原始输入位置，并用返回结果的 index 回填原列表位置。",
       "published_date": "2026-12-20",
       "reported_date": "2026-12-21",
-      "source_url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c79e3f6d4c729930c9ae6a7d7b05a",
+      "source_url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c",
       "source_label": "OpenAPI 提交",
       "sources": [
         {
           "label": "OpenAPI 提交",
-          "url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c79e3f6d4c729930c9ae6a7d7b05a"
+          "url": "https://github.com/openai/openai-openapi/commit/2cfa71d0146c"
         }
       ],
       "source_item_ids": [
