@@ -1,8 +1,105 @@
 {
   "schema_version": 1,
   "baseline_since": "2026-11-01",
-  "updated_at": "2026-12-22T10:01:06+08:00",
+  "updated_at": "2026-12-23T10:01:06+08:00",
   "items": [
+    {
+      "topic_key": "openai:admin:project_rate_limit_source",
+      "provider": "openai",
+      "category": "控制字段",
+      "title": "项目速率限制端点新增限额来源（organization_default / project_override）与 rate_limit_reset_conflict 错误",
+      "api_surface": "项目速率限制更新端点（Admin API）· source = organization_default | project_override · 响应新增限额来源字段 · 错误码 rate_limit_reset_conflict",
+      "details": "更新项目速率限制时可指定限额来源：只发送 organization_default 仅校验继承关系，不会移除已存在的项目覆盖；响应新增字段标明每条限额来自组织默认还是项目覆盖。若已存在存储的 rate-limit profile，重置操作会返回 rate_limit_reset_conflict 错误，接入方需按新语义调整更新请求与错误处理逻辑。",
+      "published_date": "2026-12-23",
+      "reported_date": "2026-12-23",
+      "source_url": "https://github.com/openai/openai-openapi/commit/2d21859e1410d48459d828bb5d93ff9b1b0cff83",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/2d21859e1410d48459d828bb5d93ff9b1b0cff83"
+        },
+        {
+          "label": "SDK v3.76.0",
+          "url": "https://github.com/openai/openai-python/releases/tag/v3.76.0"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:2d21859e1410",
+        "openai:sdk:v3.76.0:eb9fbf13efec"
+      ]
+    },
+    {
+      "topic_key": "openai:responses:url_citation_index_semantics",
+      "provider": "openai",
+      "category": "控制字段",
+      "title": "URL 引用标注明确 start_index / end_index 按 Unicode 码点从 0 计数",
+      "api_surface": "响应 URL citation 注释 · start_index / end_index",
+      "details": "规范明确 start_index 与 end_index 以 Unicode 码点为单位、从 0 开始计数，end_index 为引用结束后的紧邻位置（引用位于文本末尾时可等于文本长度）。按字节或按其他偏移口径切片高亮的接入方需要修正实现。",
+      "published_date": "2026-12-22",
+      "reported_date": "2026-12-23",
+      "source_url": "https://github.com/openai/openai-openapi/commit/860f396eb5f42bf3e2335fa81b193214d57a95c8",
+      "source_label": "OpenAPI 提交",
+      "sources": [
+        {
+          "label": "OpenAPI 提交",
+          "url": "https://github.com/openai/openai-openapi/commit/860f396eb5f42bf3e2335fa81b193214d57a95c8"
+        }
+      ],
+      "source_item_ids": [
+        "openai:openapi:860f396eb5f4"
+      ]
+    },
+    {
+      "topic_key": "anthropic:usage:nullable_report_fields",
+      "provider": "anthropic",
+      "category": "Token/计费接口",
+      "title": "企业成本与用量报表的 model / product / context_window 现可为 null（2026-11-01 起数据）",
+      "api_surface": "Usage and Cost Analytics API · Claude Enterprise Analytics API · model / product / context_window 可为 null",
+      "details": "自 2026-11-01（UTC）起的数据中，报表的 model、product 与 context_window 字段可能返回 null，官方要求接入方更新集成以接受空值，否则解析会失败。",
+      "published_date": "2026-12-22",
+      "reported_date": "2026-12-23",
+      "source_url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source_label": "官方 Release Notes",
+      "sources": [
+        {
+          "label": "官方 Release Notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ],
+      "source_item_ids": [
+        "anthropic:changelog:2026-12-22:3533876bf4b4"
+      ]
+    },
+    {
+      "topic_key": "anthropic:messages:resumable_messages_beta",
+      "provider": "anthropic",
+      "category": "状态/会话管理",
+      "title": "Messages API 上线 Resumable Messages（resumption-2026-10-08 beta header）与 server_timeout_minutes",
+      "api_surface": "POST /v1/messages · resumption-2026-10-08 beta header · resumption token · server_timeout_minutes · stop_details（beta 联合类型）· content_block_stop.content_block",
+      "details": "响应在 max_tokens、服务端超时或 pause_turn 处停止时可返回 resumption token，客户端把完整内容块连同 token 回传即可让 Claude 从中断处继续；新增 server_timeout_minutes 控制服务端在单个请求上的工作时长。beta 类型中 stop_details 变为联合类型（读取拒答字段前需先判类型），开启 resumption 后流式 content_block_stop 的 content_block 可能为 BetaIncompleteContentBlock；SDK 另新增 BetaAutoResumeMiddleware，并支持按 token 恢复 thread 的某一轮。",
+      "published_date": "2026-12-22",
+      "reported_date": "2026-12-23",
+      "source_url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source_label": "官方 Release Notes",
+      "sources": [
+        {
+          "label": "官方 Release Notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        },
+        {
+          "label": "SDK v2.25.0",
+          "url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.25.0"
+        }
+      ],
+      "source_item_ids": [
+        "anthropic:changelog:2026-12-22:d2d50f293bac",
+        "anthropic:sdk:v2.25.0:c1d1dc98f17f",
+        "anthropic:sdk:v2.25.0:9e2fcc062717",
+        "anthropic:sdk:v2.25.0:61d872b78bc0",
+        "anthropic:sdk:v2.25.0:0a625ddbae1b"
+      ]
+    },
     {
       "topic_key": "openai:models:list_pagination",
       "provider": "openai",
@@ -12,12 +109,12 @@
       "details": "List Models 端点新增 limit、order、after 三个查询参数，响应体补充 first_id、last_id、has_more 分页元数据；传入非法分页参数会返回 400。分页式列举模型现已成为官方契约，客户端可据此稳定遍历组织可用模型列表。",
       "published_date": "2026-12-21",
       "reported_date": "2026-12-22",
-      "source_url": "https://github.com/openai/openai-openapi/commit/bcebb19ea6f419e0aa129b54b0ee1079017536e7",
+      "source_url": "https://github.com/openai/openai-openapi/commit/bcebb19ea6f4",
       "source_label": "OpenAPI 提交",
       "sources": [
         {
           "label": "OpenAPI 提交",
-          "url": "https://github.com/openai/openai-openapi/commit/bcebb19ea6f419e0aa129b54b0ee1079017536e7"
+          "url": "https://github.com/openai/openai-openapi/commit/bcebb19ea6f4"
         }
       ],
       "source_item_ids": [
